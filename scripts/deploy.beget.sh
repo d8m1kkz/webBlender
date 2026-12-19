@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../php"
 npm run build
 
 # Скопировать нужное (hot и fonts-manifest.dev.json нужны только в разработке).
-# --delete удаляет на сервере файлы, которых больше нет локально (только внутри этих папок).
+#  --delete удаляет на сервере файлы, которых больше нет локально (только внутри этих папок).
 rsync -rlptz --delete --exclude=hot --exclude=fonts-manifest.dev.json public_html/ beget:blender/public_html/
 rsync -rlptz --delete app bootstrap config routes beget:blender/
 rsync -rlptzR --delete resources/views beget:blender/
