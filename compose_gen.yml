@@ -17,6 +17,8 @@ services:
       context: ./gen
     environment:
       - PYTHONUNBUFFERED=1
+    ports:
+      - "127.0.0.1:8081:8080" # для Caddy на самом сервере; наружу 
     shm_size: '256mb'
     logging: *default-logging
     restart: unless-stopped
