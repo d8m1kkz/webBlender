@@ -25,4 +25,4 @@ ssh beget '[ -f composer.phar ] || curl -fsSL https://getcomposer.org/download/l
 	chmod -R 775 storage bootstrap/cache &&
 	php8.5 artisan view:clear'   # сбросить скомпилированные шаблоны Blade
 
-echo "Готово: https://d8m1k.bget.ru"
+echo "Готово: https://basket.d8m1k.ru"
