@@ -2,11 +2,11 @@
 # Раз в 5 секунд спрашивает у развёрнутого gen наименьший запас памяти (GET /memory)
 # и печатает строку только когда она изменилась, то есть когда пик вырос.
 # Использование: scripts/check.poll_mem.sh [адрес gen] [период в секундах]
-# Пример:        scripts/check.poll_mem.sh https://155-212-190-33.sslip.io 5
+# Пример:        scripts/check.poll_mem.sh https://gen.157-250-205-188.sslip.io 5
 # Остановка: Ctrl+C.
 set -u
 
-URL="${1:-https://155-212-190-33.sslip.io}"
+URL="${1:-https://gen.157-250-205-188.sslip.io}"
 PERIOD="${2:-5}"
 prev=""
 
