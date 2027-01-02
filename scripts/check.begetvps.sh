@@ -4,7 +4,7 @@
 # Запуск: scripts/check.begetvps.sh
 # Отчёт также сохраняется в vps-report.txt рядом со скриптом.
 
-HOST="begetvps"   # алиас из ~/.ssh/config, то же, что команда: ssh begetvps
+HOST="dima@157.250.205.188"   # пользователь и адрес VPS
 cd "$(dirname "$0")" || exit 1 # чтобы отчёт лёг рядом со скриптом, откуда бы его ни запустили
 
 ssh "$HOST" 'bash -s' <<'REMOTE' | tee vps-report.txt
