@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # Деплой gen и caddy (compose.vps.yml) на VPS Beget: первый и повторный (обновление).
-# Запускается и вручную на рабочем компьютере, и из GitHub Actions (.github/workflows/deploy-gen.yml).
+# Запускается вручную на рабочем компьютере.
 # Рассчитан на готовый сервер: Docker и docker compose уже установлены и запущены, вход по SSH под root.
-# Образ gen берётся с Docker Hub: его собирает и отправляет туда тот же сценарий GitHub Actions.
-# Использование: scripts/deploy.vps.beget.sh [домен]   — без домена: <IP через дефисы>.sslip.io
-# Вход по SSH: ключ ~/.ssh/beget_root (на GitHub этот файл создаёт deploy-gen.yml).
+# Образ gen берётся с Docker Hub: его собирает и отправляет туда GitHub Actions (.github/workflows/build-gen.yml).
+# Использование: scripts/deploy.vps.beget.sh <IP> [домен]   — без домена: <IP через дефисы>.sslip.io
+# Вход по SSH: ключ ~/.ssh/beget_root.
 # Ключ самого VPS принимается по accept-new (см. .claude/CLAUDE.md). Если после переустановки
-# VPS ssh отказывается подключаться: ssh-keygen -R 155.212.190.33
+# VPS ssh отказывается подключаться: ssh-keygen -R <IP>
 set -euo pipefail
 cd "$(dirname "$0")/.." # корень проекта: там compose-файлы
 
-IP=155.212.190.33 # внешний адрес этого VPS
-SITE_HOST=${1:-${IP//./-}.sslip.io}
+IP=${1:?укажите IP-адрес VPS}
+SITE_HOST=${2:-${IP//./-}.sslip.io}
 URL="https://$SITE_HOST"
 
-# Сообщить об ошибке и выйти. По метке ::error:: GitHub показывает сообщение на странице запуска
+# Сообщить об ошибке и выйти
 fail() {
-	echo "::error::$*" >&2
+	echo "$*" >&2
 	exit 1
 }
 

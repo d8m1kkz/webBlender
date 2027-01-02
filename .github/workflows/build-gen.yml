@@ -1,9 +1,8 @@
-# Сборка образа gen и деплой gen и caddy на VPS Beget — когда в main появляются новые коммиты.
-# Ошибка на любом шаге отменяет следующие.
+# Сборка образа gen и отправка на Docker Hub — когда в main появляются новые коммиты.
+# На серверы ничего не ставится: деплой gen — вручную.
 # Секреты (на GitHub: Settings → Secrets and variables → Actions):
 #   DOCKERHUB_TOKEN — токен Docker Hub пользователя d8m1kkz с правами Read & Write
-#   BEGET_SSH_KEY   — закрытый ключ для входа на VPS, без пароля
-name: Сборка и деплой gen
+name: Сборка образа gen
 
 on:
   push:
@@ -15,10 +14,10 @@ permissions:
 
 # два запуска не идут одновременно: следующий ждёт окончания текущего
 concurrency:
-  group: deploy-gen
+  group: build-gen
 
 jobs:
-  deploy:
+  build:
     if: github.ref == 'refs/heads/main' # ручной запуск из другой ветки пропускается
     runs-on: ubuntu-latest
     timeout-minutes: 30 # первая сборка, пока нет кэша, самая долгая
@@ -38,12 +37,3 @@ jobs:
           docker buildx bake -f compose_gen.yml gen --push --provenance=false \
             --set "gen.cache-from=$cache" \
             --set "gen.cache-to=$cache,mode=max"
-
-      - name: Развернуть
-        env:
-          BEGET_SSH_KEY: ${{ secrets.BEGET_SSH_KEY }}
-        run: | # ключ записывается в файл, который ждёт скрипт
-          mkdir -p ~/.ssh
-          tr -d '\r' <<<"$BEGET_SSH_KEY" > ~/.ssh/beget_root
-          chmod 600 ~/.ssh/beget_root   # иначе ssh откажется брать ключ
-          scripts/deploy.vps.beget.sh

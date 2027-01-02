@@ -16,7 +16,7 @@ jobs:
       - name: Скачать репозиторий
         uses: actions/checkout@v5
 
-      # Кэш сборки берётся с Docker Hub (его записывает deploy-gen.yml), поэтому сборка быстрая
+      # Кэш сборки берётся с Docker Hub (его записывает build-gen.yml), поэтому сборка быстрая
       - name: Собрать образ gen
         run: |
           docker buildx create --use
