@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
-# Проверка VPS по SSH: что установлено и что запущено.
+# Проверка VPS: что установлено и что запущено.
+# На самом VPS команды выполняются сразу, с другого компьютера — по SSH.
 # Только читает информацию.
-# Запуск: scripts/check.begetvps.sh
+# Запуск: scripts/check.vps.sh
 # Отчёт также сохраняется в vps-report.txt рядом со скриптом.
 
-HOST="begetvps"   # алиас из ~/.ssh/config, то же, что команда: ssh begetvps
+IP=157.250.205.188 # адрес VPS
+if hostname -I 2>/dev/null | grep -qwF "$IP"; then
+  RUN=(bash -s) # скрипт запущен на самом VPS
+else
+  RUN=(ssh -o StrictHostKeyChecking=accept-new "dima@$IP" 'bash -s')
+fi
 cd "$(dirname "$0")" || exit 1 # чтобы отчёт лёг рядом со скриптом, откуда бы его ни запустили
 
-ssh "$HOST" 'bash -s' <<'REMOTE' | tee vps-report.txt
+"${RUN[@]}" <<'REMOTE' | tee vps-report.txt
 
 section() { printf '\n=== %s ===\n' "$1"; }
 

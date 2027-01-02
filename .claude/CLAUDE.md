@@ -22,7 +22,7 @@ LLM-агент ──► MCP-сервер (Laravel) ──HTTP─┘
 - `php/` — Laravel + Vite + Vue, сервис `php` (php-fpm с кодом). Laravel почти ничего не делает: отдаёт страницу с компонентом `ModelViewer.vue` и список адресов `gen` (`/gens`). Ещё здесь MCP-сервер `<сайт>/mcp` (пакет `laravel/mcp`: `routes/ai.php`, `app/Mcp/`): по инструменту `get_*`/`set_*` на каждый параметр, ходит в `gen` по HTTP: параметры модели — `GET /limits`, `GET /params`, `POST /params`; параметры общего вида (вращение, камера, цвет) — `GET /view/limits`, `GET /view`, `POST /view`.
 - `gen/` — сервис генерации: `web.py` (FastAPI), `worker.py` (долгоживущий Blender), `basket.blend` (сцена).
 - `caddy/` — `Caddyfile` только для запасного варианта с HTTPS перед сайтом (`compose.caddy.yml`).
-- `scripts/` — все скрипты `.sh`: деплой сайта (`deploy.beget.sh`) и `gen` (`deploy.vps.beget.sh`, `deploy.vps.immers.sh`), проверки (`check.begetvps.sh` — что установлено и запущено на VPS Beget, `check.poll_mem.sh` — опрос `GET /memory` развёрнутого `gen`, наименьший запас памяти).
+- `scripts/` — все скрипты `.sh`: деплой сайта (`deploy.beget.sh`) и `gen` (`deploy.vps.beget.sh`, `deploy.vps.immers.sh`), проверки (`check.vps.sh` — что установлено и запущено на VPS 157.250.205.188, `check.poll_mem.sh` — опрос `GET /memory` развёрнутого `gen`, наименьший запас памяти, `check.gen_time.sh` — время генерации на разных параметрах).
 - `.github/workflows/` — GitHub Actions: `check-gen.yml` (проверка образа `gen` в pull request в `main`), `deploy-gen.yml` (сборка образа `gen` и деплой `gen` и caddy на VPS Beget по push в `main`), `deploy-php.yml` (деплой сайта на хостинг Beget по push в `main`).
 - Браузер подключается к выбранному `gen` напрямую (WebSocket); сайт лишь даёт список адресов `GEN_ORIGINS`.
 
@@ -56,8 +56,9 @@ git push origin dev                           # затем на GitHub: pull req
 scripts/deploy.beget.sh                       # деплой сайта (без gen) на хостинг Beget (ssh-алиас beget)
 scripts/deploy.vps.beget.sh [домен]           # деплой gen и caddy на VPS Beget (ключ ~/.ssh/beget_root, root, Docker уже стоит)
 scripts/deploy.vps.immers.sh [IP] [домен]     # то же на VPS immers: ставит Docker; без IP — 81.94.159.64; не скачался образ — передаёт локальный
-scripts/check.begetvps.sh                     # отчёт о VPS Beget (только чтение) — на экран и в scripts/vps-report.txt
+scripts/check.vps.sh                          # отчёт о VPS 157.250.205.188 (только чтение) — на экран и в scripts/vps-report.txt
 scripts/check.poll_mem.sh [адрес gen] [сек]   # следить за памятью развёрнутого gen
+scripts/check.gen_time.sh [адрес gen] [повторов]  # время генерации на разных параметрах (по умолчанию http://127.0.0.1:8081, 3); меняет общую корзину, в конце возвращает
 ```
 
 - Архив Blender (`blender-linux-x64.tar.xz`, в git его нет) при сборке `gen` берётся из `gen/`, а если его там нет — скачивается из GitHub Releases (тег `blender-5.2.3`). При смене версии Blender поменять в `gen/Dockerfile` ссылку и папку `/opt/blender/5.2`, а старый архив в `gen/` заменить или удалить: он берётся раньше ссылки.
